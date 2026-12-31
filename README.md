@@ -1,75 +1,56 @@
-# React + TypeScript + Vite
+# 🚗 차곡카
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+사고 싶은 차와 목표 선수금을 정하면, 매월 모을 금액이나 걸리는 기간과 취득세 · 공채를 포함한 총 구매비용을 계산해 주는 서비스
 
-Currently, two official plugins are available:
+**[서비스 바로가기](https://chagokcar-theta.vercel.app)** · 개인 프로젝트 · 2026.08 ~ 2026.09
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 문제 정의
 
-## React Compiler
+차를 사고 싶은 사회초년생은 많지만, 차량 가격만 알고 실제로 얼마를 언제까지 모아야 하는지는 모르는 경우가 많아요.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- 사회초년생 10명 설문에서 8명이 필요한 월 저축액을 계산해 본 적이 없다고 응답
+- 차량 구매 과정의 여러 문제 중 **'구매 전 선수금 마련'** 을 핵심 문제로 정의
 
-## Expanding the ESLint configuration
+## 주요 기능
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| 단계 | 내용 |
+| --- | --- |
+| 차량 선택 | 사고 싶은 차량을 검색하고 상세 정보 확인 |
+| 구매 정보 입력 | 기본가격을 참고해 예상 구매가를 정하고 등록 지역 선택 |
+| 선수금 입력 | 목표 선수금과 현재 준비한 금액 입력 |
+| 계획 기준 선택 | 목표 기간을 정하거나, 매월 모을 수 있는 금액을 정하기 |
+| 계획 결과 | 매월 모을 금액 또는 목표까지 걸리는 기간, 선수금 이후 남은 구매 금액 |
+| 예상 구매 비용 | 취득세 · 공채 비용을 더한 총 구매 비용 |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## V1 → V2 개선
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+V1 사용자 테스트 의견을 분석해, 자금계획을 실제 구매 상황에 적용할 때 생기는 문제 3가지를 찾고 V2에서 개선했어요.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| V1 문제 | V2 개선 |
+| --- | --- |
+| 현재 기본가격만으로는 미래 구매 시점의 가격을 반영하기 어려움 | 기본가격을 참고하되, 예상 구매가를 직접 수정해 계획에 반영 |
+| 목표 기간 기준으로만 월 저축액을 계산하는 단방향 구조 | 목표 기간 또는 월 저축 가능 금액 중 하나를 기준으로 계산 |
+| 선수금 외에 실제 구매에 드는 추가 비용을 알기 어려움 | 취득세 · 공채 비용을 포함한 예상 구매 비용 제공 |
 
-```
+## 결과 (V2 사용자 테스트)
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+- 참여자 10명 전원이 구매 필요자금을 더 구체적으로 파악할 수 있다고 응답
+- 10명 전원이 목표 기간 · 월 저축액 양방향 계산이 도움된다고 응답
+- 10명 중 7명이 V1보다 정보가 더 충분하다고 평가
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 계산 기준
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- 취득세: 2026년 승용차 기준. 전기차는 감면 한도를 반영
+- 공채: 2026년 지역별 · 배기량별 요율. 지역별 주요 면제 조건을 반영하고, 즉시 매도할 때의 할인 비용으로 계산
+- 실제 비용은 차량 옵션, 할인, 지역 정책 변경에 따라 달라질 수 있어요
 
+## 기술 스택
+
+`React` `TypeScript` `Vite` `React Router` `Vercel`
+
+## 실행 방법
+
+```bash
+npm install
+npm run dev
 ```
